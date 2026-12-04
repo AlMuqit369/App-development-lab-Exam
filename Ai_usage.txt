@@ -25,15 +25,34 @@ Decisions I made / my own contribution
 - Chose the approach and approved the plan before any code was written.
 - Choices made: OpenStreetMap (osmdroid) instead of Google Maps, so no
   Google Cloud key is needed; Jetpack Compose for the UI.
-- [Add what you reviewed, changed, tested or debugged yourself.]
 
 How I verified the AI's output
 ------------------------------
 - Checked each feature against the 10 requirements in the exam PDF.
-- [List what you actually tested with your API key, e.g. loading landmarks,
-  map markers, visit + distance, offline mode (airplane mode) with queued
-  visits syncing later, adding a landmark with an image, delete/undo/restore.]
-- [Add any bugs you found and fixed.]
+- Provided my student ID as the API key and tested the app against the
+  live API on the Android emulator (the AI ran the tests; I also ran the
+  app myself and checked the Landmarks screen):
+  * landmarks load, and the map is centred on Bangladesh with
+    score-coloured markers;
+  * the list sorts by score and filters by minimum score;
+  * a real visit returns a job_id, is polled in the background and shows
+    the distance (7.09 km) on the Activity screen;
+  * offline (airplane mode): the cached list still shows, a visit is
+    queued, and it synced automatically with a distance (256 m) when the
+    network returned.
+- Not re-tested: adding a landmark with an image and delete/restore. The
+  course server stopped responding to my network after the upload bug
+  below, so these could not be confirmed before submission.
+- Bugs found during testing (fixes written by the AI):
+  1. My key's scores range from about -2.48 million to 0, so the
+     minimum-score filter starting at 0 hid most landmarks. The slider now
+     uses the real score range and colours are based on rank.
+  2. The "Offline" badge stayed after the connection came back. The app
+     now watches connectivity and refreshes automatically.
+  3. Creating a landmark with an image got HTTP 403 from the server's
+     nginx, because Retrofit's @Part adds a "Content-Transfer-Encoding"
+     header. The multipart body is now built with OkHttp's
+     MultipartBody.Builder.
 
 Justification
 -------------

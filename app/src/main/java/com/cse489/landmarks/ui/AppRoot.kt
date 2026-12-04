@@ -44,6 +44,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.cse489.landmarks.data.local.LandmarkEntity
+import com.cse489.landmarks.ui.activity.ActivityScreen
+import com.cse489.landmarks.ui.add.AddScreen
 import com.cse489.landmarks.ui.common.rememberLocationPermissionGate
 import com.cse489.landmarks.ui.landmarks.LandmarksScreen
 import com.cse489.landmarks.ui.map.MapScreen
@@ -139,8 +141,8 @@ fun AppRoot(vm: AppViewModel = viewModel()) {
         ) {
             composable(Tab.MAP.route) { MapScreen(vm, onVisit) }
             composable(Tab.LANDMARKS.route) { LandmarksScreen(vm, onVisit) }
-            composable(Tab.ACTIVITY.route) { Placeholder("Activity") }
-            composable(Tab.ADD.route) { Placeholder("Add/View") }
+            composable(Tab.ACTIVITY.route) { ActivityScreen(vm) }
+            composable(Tab.ADD.route) { AddScreen(vm) }
         }
     }
 
@@ -152,9 +154,4 @@ fun AppRoot(vm: AppViewModel = viewModel()) {
             confirmButton = { TextButton(onClick = { errorDialog = null }) { Text("OK") } },
         )
     }
-}
-
-@Composable
-private fun Placeholder(name: String) {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("$name screen") }
 }

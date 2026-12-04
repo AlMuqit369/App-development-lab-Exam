@@ -46,11 +46,9 @@ import com.cse489.landmarks.ui.AppViewModel
 import com.cse489.landmarks.ui.common.LandmarkDetails
 import com.cse489.landmarks.ui.common.LandmarkImage
 import com.cse489.landmarks.ui.common.ScoreBadge
-import com.cse489.landmarks.ui.common.scoreColor
-import com.cse489.landmarks.ui.common.scoreRange
+import com.cse489.landmarks.ui.common.ScoreScale
 import com.cse489.landmarks.util.formatDistance
 import com.cse489.landmarks.util.formatScore
-import kotlin.math.ceil
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -59,14 +57,17 @@ fun LandmarksScreen(vm: AppViewModel, onVisit: (LandmarkEntity) -> Unit) {
     val visiting by vm.visiting.collectAsStateWithLifecycle()
 
     var highestFirst by rememberSaveable { mutableStateOf(true) }
-    var minScore by rememberSaveable { mutableFloatStateOf(0f) }
+    // Position of the minimum-score slider, 0..1 across the current score range.
+    // 0 = no filter. Scores can be negative or huge depending on the key, so the
+    // slider spans the real min..max instead of starting at 0.
+    var filterPos by rememberSaveable { mutableFloatStateOf(0f) }
     var selectedId by rememberSaveable { mutableStateOf<Int?>(null) }
     var confirmDelete by remember { mutableStateOf<LandmarkEntity?>(null) }
 
-    val (min, max) = scoreRange(landmarks)
-    val sliderMax = ceil(max).toFloat().coerceAtLeast(1f)
+    val scale = remember(landmarks) { ScoreScale(landmarks.map { it.score }) }
+    val minScore = scale.min + (scale.max - scale.min) * filterPos
     val shown = landmarks
-        .filter { it.score >= minScore }
+        .filter { filterPos <= 0f || it.score >= minScore }
         .let { list -> if (highestFirst) list.sortedByDescending { it.score } else list.sortedBy { it.score } }
 
     Column(Modifier.fillMaxSize()) {
@@ -91,13 +92,15 @@ fun LandmarksScreen(vm: AppViewModel, onVisit: (LandmarkEntity) -> Unit) {
                 )
             }
             Text(
-                "Minimum score: ${formatScore(minScore.toDouble())}",
+                if (filterPos <= 0f) "Minimum score: any (${formatScore(scale.min)} to ${formatScore(scale.max)})"
+                else "Minimum score: ${formatScore(minScore)}",
                 style = MaterialTheme.typography.labelLarge,
             )
             Slider(
-                value = minScore.coerceAtMost(sliderMax),
-                onValueChange = { minScore = it },
-                valueRange = 0f..sliderMax,
+                value = filterPos,
+                onValueChange = { filterPos = it },
+                valueRange = 0f..1f,
+                enabled = landmarks.size > 1,
             )
         }
 
@@ -117,7 +120,7 @@ fun LandmarksScreen(vm: AppViewModel, onVisit: (LandmarkEntity) -> Unit) {
                 items(shown, key = { it.id }) { landmark ->
                     LandmarkRow(
                         landmark = landmark,
-                        color = scoreColor(landmark.score, min, max),
+                        color = scale.color(landmark.score),
                         isVisiting = landmark.id in visiting,
                         onClick = { selectedId = landmark.id },
                         onVisit = { onVisit(landmark) },
@@ -133,7 +136,7 @@ fun LandmarksScreen(vm: AppViewModel, onVisit: (LandmarkEntity) -> Unit) {
         ModalBottomSheet(onDismissRequest = { selectedId = null }) {
             LandmarkDetails(
                 landmark = selected,
-                scoreColor = scoreColor(selected.score, min, max),
+                scoreColor = scale.color(selected.score),
                 isVisiting = selected.id in visiting,
                 onVisit = { onVisit(selected) },
             )

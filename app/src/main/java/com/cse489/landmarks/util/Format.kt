@@ -10,7 +10,15 @@ fun formatDistance(meters: Double?): String = when {
     else -> String.format(Locale.US, "%.2f km", meters / 1000)
 }
 
-fun formatScore(score: Double): String = String.format(Locale.US, "%.1f", score)
+/** Compact score text: scores can be in the millions for some keys. */
+fun formatScore(score: Double): String {
+    val abs = kotlin.math.abs(score)
+    return when {
+        abs >= 1_000_000 -> String.format(Locale.US, "%.2fM", score / 1_000_000)
+        abs >= 10_000 -> String.format(Locale.US, "%.1fK", score / 1_000)
+        else -> String.format(Locale.US, "%.1f", score)
+    }
+}
 
 fun formatCoord(value: Double): String = String.format(Locale.US, "%.5f", value)
 

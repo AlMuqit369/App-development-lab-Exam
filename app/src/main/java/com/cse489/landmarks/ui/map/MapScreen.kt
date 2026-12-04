@@ -43,9 +43,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cse489.landmarks.data.local.LandmarkEntity
 import com.cse489.landmarks.ui.AppViewModel
 import com.cse489.landmarks.ui.common.LandmarkDetails
-import com.cse489.landmarks.ui.common.scoreColor
-import com.cse489.landmarks.ui.common.scoreColorInt
-import com.cse489.landmarks.ui.common.scoreRange
+import com.cse489.landmarks.ui.common.ScoreScale
+import com.cse489.landmarks.ui.common.composeColorForFraction
 import com.cse489.landmarks.util.formatScore
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
@@ -92,7 +91,7 @@ fun MapScreen(vm: AppViewModel, onVisit: (LandmarkEntity) -> Unit) {
         }
     }
 
-    val (min, max) = scoreRange(landmarks)
+    val scale = remember(landmarks) { ScoreScale(landmarks.map { it.score }) }
 
     Box(Modifier.fillMaxSize()) {
         AndroidView(
@@ -105,7 +104,7 @@ fun MapScreen(vm: AppViewModel, onVisit: (LandmarkEntity) -> Unit) {
                         position = GeoPoint(landmark.lat, landmark.lon)
                         title = landmark.title
                         snippet = "Score ${formatScore(landmark.score)}"
-                        icon = pinDrawable(map.context, scoreColorInt(landmark.score, min, max))
+                        icon = pinDrawable(map.context, scale.colorInt(landmark.score))
                         setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
                         setOnMarkerClickListener { _, _ ->
                             selectedId = landmark.id
@@ -132,7 +131,7 @@ fun MapScreen(vm: AppViewModel, onVisit: (LandmarkEntity) -> Unit) {
         ModalBottomSheet(onDismissRequest = { selectedId = null }) {
             LandmarkDetails(
                 landmark = selected,
-                scoreColor = scoreColor(selected.score, min, max),
+                scoreColor = scale.color(selected.score),
                 isVisiting = selected.id in visiting,
                 onVisit = { onVisit(selected) },
             )
@@ -152,7 +151,7 @@ private fun ScoreLegend(modifier: Modifier = Modifier) {
                     .clip(RoundedCornerShape(4.dp))
                     .background(
                         Brush.horizontalGradient(
-                            listOf(scoreColor(0.0, 0.0, 1.0), scoreColor(0.5, 0.0, 1.0), scoreColor(1.0, 0.0, 1.0))
+                            listOf(composeColorForFraction(0.0), composeColorForFraction(0.5), composeColorForFraction(1.0))
                         )
                     )
             )

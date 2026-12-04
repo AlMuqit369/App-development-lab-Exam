@@ -1,14 +1,11 @@
 package com.cse489.landmarks.data.remote
 
 import okhttp3.MultipartBody
-import okhttp3.RequestBody
 import retrofit2.http.Body
 import retrofit2.http.Field
 import retrofit2.http.FormUrlEncoded
 import retrofit2.http.GET
-import retrofit2.http.Multipart
 import retrofit2.http.POST
-import retrofit2.http.Part
 import retrofit2.http.Query
 
 /**
@@ -27,15 +24,14 @@ interface LandmarkApi {
     @GET("api.php?action=get_job_status")
     suspend fun getJobStatus(@Query("job_id") jobId: Long): JobDto
 
-    /** Must be multipart/form-data, otherwise PHP's $_FILES is empty. */
-    @Multipart
+    /**
+     * Must be multipart/form-data, otherwise PHP's $_FILES is empty.
+     * The body is built by hand (see LandmarkRepository.create) instead of with
+     * Retrofit's @Multipart/@Part: @Part adds a "Content-Transfer-Encoding: binary"
+     * header to every part, and the server's nginx rejects that with HTTP 403.
+     */
     @POST("api.php?action=create_landmark")
-    suspend fun createLandmark(
-        @Part("title") title: RequestBody,
-        @Part("lat") lat: RequestBody,
-        @Part("lon") lon: RequestBody,
-        @Part image: MultipartBody.Part?,
-    ): CreateLandmarkResponse
+    suspend fun createLandmark(@Body body: MultipartBody): CreateLandmarkResponse
 
     @FormUrlEncoded
     @POST("api.php?action=delete_landmark")

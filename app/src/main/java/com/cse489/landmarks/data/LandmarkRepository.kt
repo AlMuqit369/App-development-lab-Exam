@@ -50,20 +50,22 @@ class LandmarkRepository(
 
     /** Sends multipart/form-data (title, lat, lon, optional image). Returns the new id. */
     suspend fun create(title: String, lat: Double, lon: Double, jpeg: ByteArray?): Result<String> = runCatching {
-        val text = "text/plain".toMediaType()
-        val imagePart = jpeg?.let {
-            MultipartBody.Part.createFormData(
-                "image",
-                "landmark_${System.currentTimeMillis()}.jpg",
-                it.toRequestBody("image/jpeg".toMediaType()),
-            )
-        }
-        val response = api.createLandmark(
-            title = title.toRequestBody(text),
-            lat = lat.toString().toRequestBody(text),
-            lon = lon.toString().toRequestBody(text),
-            image = imagePart,
-        )
+        val body = MultipartBody.Builder()
+            .setType(MultipartBody.FORM)
+            .addFormDataPart("title", title)
+            .addFormDataPart("lat", lat.toString())
+            .addFormDataPart("lon", lon.toString())
+            .apply {
+                if (jpeg != null) {
+                    addFormDataPart(
+                        "image",
+                        "landmark_${System.currentTimeMillis()}.jpg",
+                        jpeg.toRequestBody("image/jpeg".toMediaType()),
+                    )
+                }
+            }
+            .build()
+        val response = api.createLandmark(body)
         if (response.id.isNullOrBlank()) error(response.error ?: "Server did not return an id")
         refresh()
         response.id

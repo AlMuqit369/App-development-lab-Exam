@@ -74,6 +74,23 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         // Resume any visit that was queued/pending when the app was closed.
         WorkScheduler.enqueueVisitSync(app)
         observeFinishedVisits()
+        observeConnectivity()
+    }
+
+    /** Shows the Offline badge immediately, and reloads fresh data when the connection comes back. */
+    private fun observeConnectivity() {
+        viewModelScope.launch {
+            var wasOffline = false
+            NetworkStatus.observe(getApplication()).collect { online ->
+                if (!online) {
+                    _isOffline.value = true
+                    wasOffline = true
+                } else if (wasOffline) {
+                    wasOffline = false
+                    refresh()
+                }
+            }
+        }
     }
 
     fun refresh(userInitiated: Boolean = false) {

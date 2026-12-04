@@ -25,8 +25,8 @@ Bottom navigation with 4 tabs: Map, Landmarks, Activity, Add/View.
 - Landmarks display: fetched from get_landmarks; title, image and score shown.
 - Map view (OpenStreetMap via osmdroid): all landmarks as markers, map
   centred on Bangladesh, marker colour goes red -> yellow -> green from the
-  lowest to the highest score (normalised to the current min/max, because the
-  scoring formula differs per student key). Tapping a marker opens a bottom
+  lowest to the highest score (by rank among the current landmarks, because
+  the scoring formula and scale differ per student key). Tapping a marker opens a bottom
   sheet with details and a Visit button. A legend explains the colours.
 - Visit feature: gets the current GPS fix (Fused Location), sends
   visit_landmark, receives a job_id, then a WorkManager worker polls
@@ -58,7 +58,8 @@ parameter is added to every request by an OkHttp interceptor.
   get_landmarks     GET   -> list of active landmarks (cached in Room)
   visit_landmark    POST  JSON {landmark_id, user_lat, user_lon} -> {job_id, status:"pending"}
   get_job_status    GET   &job_id=N -> pending | done (+distance) | failed (+error)
-  create_landmark   POST  multipart/form-data: title, lat, lon, image (@Multipart)
+  create_landmark   POST  multipart/form-data: title, lat, lon, image
+                          (built with OkHttp MultipartBody.Builder)
   delete_landmark   POST  form-urlencoded: id
   restore_landmark  POST  form-urlencoded: id
 
@@ -74,7 +75,9 @@ user to check API_KEY.
 - get_landmarks replaces the cached landmark table in one transaction, so
   landmarks soft-deleted on the server also disappear locally. If the request
   fails because there is no network, the cached data stays on screen and an
-  "Offline" indicator is shown.
+  "Offline" indicator is shown. The app also listens for connectivity
+  changes: the indicator appears as soon as the connection drops, and the
+  list refreshes automatically when it comes back.
 - Images are cached by Coil's disk cache, so previously seen images still
   show offline.
 - Every visit is first saved in Room as QUEUED (online or offline), then the
@@ -126,8 +129,15 @@ Location, osmdroid, Coil.
   app restarts and flaky connectivity, without retrying forever.
 - Multipart upload: create_landmark reads the image from PHP $_FILES, so the
   request must be multipart/form-data; images also had to be compressed under
-  the 2 MB limit.
-- Marker colours: the scoring formula differs per key, so colours are
-  normalised to the current min/max score instead of fixed thresholds.
+  the 2 MB limit. Retrofit's @Multipart/@Part adds a
+  "Content-Transfer-Encoding: binary" header to every part, and the server's
+  nginx rejects that with an HTML 403 page (looks like a bad key, but isn't).
+  Found by comparing the app's request with curl; fixed by building the body
+  with OkHttp's MultipartBody.Builder.
+- Scores: with my key, scores range from about -2.48 million to 0. A filter
+  starting at 0 hid most landmarks and a linear colour scale was dominated by
+  outliers, so the minimum-score slider spans the real min..max, colours are
+  based on rank (lowest red, highest green), and large scores are shown
+  compactly (e.g. -2.48M).
 - Keeping the UI correct when server data changes (soft deletes, changing
   scores): handled by replacing the cache on every refresh and null-safe DTOs.

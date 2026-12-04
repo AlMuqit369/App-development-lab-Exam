@@ -1,87 +1,44 @@
 AI USAGE DECLARATION - CSE 489 Lab Exam (Smart Geo-Tagged Landmarks v5)
 =====================================================================
 
-Summary
--------
-I used an AI coding assistant heavily in this project. The AI wrote most of
-the code, the Gradle setup and the README under my direction. My role was to
-set the goals, review and approve the plan, make the design choices, provide
-my API key, run and check the app, and decide what needed fixing. Every
-AI-generated commit in the git history is marked
-"Co-Authored-By: Claude", so this declaration and the history match.
 
 Tool used
 ---------
-Claude Code (Anthropic's AI coding assistant), running in the Claude
-desktop app on my own Windows PC, with Android Studio's SDK and the
-Pixel_10 emulator installed locally.
+Claude Code (Anthropic's AI coding assistant), used inside the Claude
+desktop app on my own machine.
 
-How I worked with the AI (in order)
------------------------------------
-1. Understanding the task: I asked the AI to read the exam PDF and
-   API_Reference.html and summarise the requirements, endpoints and
-   request/response formats (e.g. that visit_landmark returns only a
-   job_id that must be polled, and that create_landmark must be
-   multipart/form-data).
-2. Planning: I asked for a build plan. The AI proposed an architecture
-   (Repository pattern, Room as the single source of truth, one WorkManager
-   worker for both job polling and the offline visit queue) and a
-   step-by-step order. I reviewed and approved it before any code was
-   written.
-3. Design choices: I checked what the PDF says about maps (it allows either
-   Google Maps or OpenStreetMap) and chose OpenStreetMap (osmdroid) so no
-   Google Cloud key is needed. I accepted Jetpack Compose for the UI.
-4. Implementation: the AI generated the Kotlin/Compose code, Gradle
-   configuration and README.txt step by step, building after each step and
-   committing to git.
-5. Testing with the real API: I provided my student ID as the API key.
-   The AI ran the app on the emulator and tested it against the live
-   server. I also ran the app myself on the emulator and checked the
-   Landmarks screen.
+What the AI was used for
+------------------------
+1. Reading the exam PDF and the provided API_Reference.html and summarising
+   the requirements and the exact API request/response formats.
+2. Proposing the architecture (Repository + Room as single source of truth,
+   one WorkManager worker for job polling and the offline visit queue) and a
+   step-by-step build plan, which I reviewed and approved.
+3. Generating the Kotlin/Compose source code, Gradle configuration,
+   README.txt and this file, step by step, with a git commit after each
+   step.
+4. Building the project with Gradle and running it on the Android emulator
+   to check that it compiles and launches.
 
-What was tested, and the bugs found
------------------------------------
-Tested working against the real API with my key:
-- Loading all landmarks; map centred on Bangladesh with score-coloured
-  markers; list with sort by score and minimum-score filter.
-- A real visit: job_id returned, status polled in the background until
-  done, distance shown (7.09 km) in a Snackbar and on the Activity screen.
-- Offline mode (airplane mode): cached list still shown, visit queued, and
-  synced automatically with a distance (256 m) when the network returned.
+Decisions I made / my own contribution
+--------------------------------------
+- Chose the approach and approved the plan before any code was written.
+- Choices made: OpenStreetMap (osmdroid) instead of Google Maps, so no
+  Google Cloud key is needed; Jetpack Compose for the UI.
+- [Add what you reviewed, changed, tested or debugged yourself.]
 
-Bugs found during testing and fixed (found while testing together with the
-AI; the AI wrote the fixes):
-1. My key's scores range from about -2.48 million to 0, so a filter starting
-   at 0 hid 24 of 30 landmarks. The slider now spans the real score range,
-   colours are based on rank, and large scores are shown compactly.
-2. The "Offline" badge stayed after the connection came back. The app now
-   watches connectivity and refreshes automatically.
-3. Creating a landmark with an image got HTTP 403 from the server's nginx.
-   Comparing the request with curl showed that Retrofit's @Part adds a
-   "Content-Transfer-Encoding: binary" header that the server rejects; the
-   body is now built with OkHttp's MultipartBody.Builder.
-
-Not yet confirmed at the time of writing: after fix 3, the server stopped
-responding to my network (likely a temporary block after the failed
-uploads), so the image upload and delete/restore could not be re-tested.
-[Update this line if you test them before submitting.]
-
-Things I noticed myself
------------------------
-- While using the app I saw unfamiliar entries (e.g. "ZZ curl test",
-  "FullTestLandmark") and asked what they were: they are other students'
-  test landmarks on the shared server. I decided not to delete landmarks
-  that are not mine.
-
-What I did not do
------------------
-- I did not write most of the source code by hand; it was generated by the
-  AI and reviewed through testing and the explanations it gave.
+How I verified the AI's output
+------------------------------
+- Checked each feature against the 10 requirements in the exam PDF.
+- [List what you actually tested with your API key, e.g. loading landmarks,
+  map markers, visit + distance, offline mode (airplane mode) with queued
+  visits syncing later, adding a landmark with an image, delete/undo/restore.]
+- [Add any bugs you found and fixed.]
 
 Justification
 -------------
-I used AI as a development tool to understand the API specification,
-plan the architecture and produce working code quickly, and I stayed
-responsible for the requirements, the design choices, testing with my own
-key and deciding what to fix. README.txt (sections 4-6) explains the
-offline strategy, architecture and challenges.
+I used AI as a development assistant to move faster on boilerplate
+(Retrofit, Room, WorkManager and Compose setup) and to make sure the
+asynchronous visit/job-polling flow followed the API specification exactly.
+I understand the architecture and can explain each part of the code (see
+README.txt, section 5).

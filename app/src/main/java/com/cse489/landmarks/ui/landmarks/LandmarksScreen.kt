@@ -104,7 +104,7 @@ fun LandmarksScreen(vm: AppViewModel, onVisit: (LandmarkEntity) -> Unit) {
         if (shown.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
                 Text(
-                    if (landmarks.isEmpty()) "No landmarks yet. Pull data with the refresh button."
+                    if (landmarks.isEmpty()) "No landmarks yet. Tap the refresh button at the top to load them."
                     else "No landmarks match the minimum score.",
                     style = MaterialTheme.typography.bodyLarge,
                 )

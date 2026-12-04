@@ -1,0 +1,46 @@
+AI USAGE DECLARATION - CSE 489 Lab Exam (Smart Geo-Tagged Landmarks v5)
+=====================================================================
+
+[DRAFT - review and edit this file so it accurately describes your own
+work before submitting.]
+
+Tool used
+---------
+Claude Code (Anthropic's AI coding assistant), used inside the Claude
+desktop app on my own machine.
+
+What the AI was used for
+------------------------
+1. Reading the exam PDF and the provided API_Reference.html and summarising
+   the requirements and the exact API request/response formats.
+2. Proposing the architecture (Repository + Room as single source of truth,
+   one WorkManager worker for job polling and the offline visit queue) and a
+   step-by-step build plan, which I reviewed and approved.
+3. Generating the Kotlin/Compose source code, Gradle configuration,
+   README.txt and this file, step by step, with a git commit after each
+   step.
+4. Building the project with Gradle and running it on the Android emulator
+   to check that it compiles and launches.
+
+Decisions I made / my own contribution
+--------------------------------------
+- Chose the approach and approved the plan before any code was written.
+- Choices made: OpenStreetMap (osmdroid) instead of Google Maps, so no
+  Google Cloud key is needed; Jetpack Compose for the UI.
+- [Add what you reviewed, changed, tested or debugged yourself.]
+
+How I verified the AI's output
+------------------------------
+- Checked each feature against the 10 requirements in the exam PDF.
+- [List what you actually tested with your API key, e.g. loading landmarks,
+  map markers, visit + distance, offline mode (airplane mode) with queued
+  visits syncing later, adding a landmark with an image, delete/undo/restore.]
+- [Add any bugs you found and fixed.]
+
+Justification
+-------------
+I used AI as a development assistant to move faster on boilerplate
+(Retrofit, Room, WorkManager and Compose setup) and to make sure the
+asynchronous visit/job-polling flow followed the API specification exactly.
+I understand the architecture and can explain each part of the code (see
+README.txt, section 5).
